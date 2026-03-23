@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Treino">
+<meta name="theme-color" content="#1F1B4E">
+<title>💪 Meu Treino</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple:#7C3AED;--purple-l:#EDE9FE;--purple-m:#A78BFA;
+  --teal:#0D9488;--teal-l:#CCFBF1;
+  --pink:#DB2777;--pink-l:#FCE7F3;
+  --amber:#D97706;--amber-l:#FEF3C7;
+  --green:#059669;--green-l:#D1FAE5;
+  --red:#DC2626;--red-l:#FEE2E2;
+  --bg:#F5F3FF;--surface:#fff;--border:#E5E7EB;
+  --text:#1F1B4E;--muted:#6B7280;
+  --r:14px;--r-sm:10px;--hdr:56px;--nav:58px;
+  --shadow:0 4px 20px rgba(124,58,237,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;overscroll-behavior:none}
+.hdr{position:fixed;top:0;left:0;right:0;z-index:200;height:var(--hdr);background:linear-gradient(135deg,#1F1B4E,#5B21B6);display:flex;align-items:center;justify-content:space-between;padding:0 16px;padding-top:env(safe-area-inset-top);box-shadow:0 2px 20px rgba(31,27,78,.4)}
+.hdr-title{font-size:19px;font-weight:900;color:#fff;letter-spacing:-.4px}
+.hdr-day{background:rgba(255,255,255,.18);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:800;color:#fff}
+.scroll{position:fixed;top:var(--hdr);bottom:var(--nav);left:0;right:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px)}
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:200;height:var(--nav);padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--border);display:flex;box-shadow:0 -4px 20px rgba(0,0,0,.07)}
+.nb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;cursor:pointer;flex:1;color:var(--muted);font-family:'Nunito',sans-serif;font-size:10px;font-weight:700;transition:color .2s}
+.nb.active{color:var(--purple)}
+.nb-icon{font-size:22px;line-height:1;transition:transform .2s}
+.nb.active .nb-icon{transform:scale(1.15)}
+.sec{display:none;animation:fadeUp .22s ease}
+.sec.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid rgba(124,58,237,.07)}
+.ptitle{font-size:22px;font-weight:900;color:var(--text);margin-bottom:2px}
+.psub{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:16px}
+/* WEEK PLAN */
+.wplan{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:10px}
+.wpd{border-radius:8px;padding:6px 2px;text-align:center;border:1.5px solid transparent;cursor:pointer;transition:transform .15s}
+.wpd:active{transform:scale(.92)}
+.wpd-lbl{font-size:8px;font-weight:800;opacity:.8;text-transform:uppercase;letter-spacing:.2px}
+.wpd-num{font-size:14px;font-weight:900;line-height:1.2}
+.wpd-tag{font-size:8px;font-weight:700;opacity:.8;margin-top:1px}
+.today-hl{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(255,255,255,.5)}
+/* TREINO */
+.tc{border-radius:var(--r);margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow)}
+.th{padding:14px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.th:active{opacity:.85}
+.ttag{font-size:10px;font-weight:800;opacity:.8;text-transform:uppercase;letter-spacing:.5px;color:#fff;margin-bottom:3px}
+.ttitle{font-size:15px;font-weight:900;color:#fff}
+.tchev{font-size:22px;color:rgba(255,255,255,.8);transition:transform .25s;flex-shrink:0}
+.tc.open .tchev{transform:rotate(90deg)}
+.tbody{display:none;background:#fff;padding:10px}
+.tc.open .tbody{display:block}
+/* EXERCISES */
+.ex{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);margin-bottom:8px;overflow:hidden}
+.exh{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer}
+.exico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.exinfo{flex:1;min-width:0}
+.exname{font-size:13px;font-weight:800;color:var(--text)}
+.exsets{font-size:11px;font-weight:600;color:var(--muted);margin-top:1px}
+.exchev{font-size:16px;color:var(--muted);transition:transform .22s;flex-shrink:0}
+.ex.open .exchev{transform:rotate(90deg)}
+.exb{display:none;padding:0 12px 12px;border-top:1px solid var(--border)}
+.ex.open .exb{display:block}
+.slist{margin-top:10px;display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.srow{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:600;color:var(--text);line-height:1.5}
+.sb{flex-shrink:0;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
+.p{background:var(--purple-l);color:var(--purple)}
+.t{background:var(--teal-l);color:var(--teal)}
+.a{background:var(--amber-l);color:var(--amber)}
+.g{background:var(--green-l);color:var(--green)}
+.pk{background:var(--pink-l);color:var(--pink)}
+.r{background:var(--red-l);color:var(--red)}
+.tip{font-size:12px;font-weight:600;color:var(--text);line-height:1.65;background:var(--surface);border-radius:8px;padding:10px 12px;margin-top:6px;border-left:3px solid var(--purple-m)}
+.tip.g{border-left-color:var(--green)}
+.tip.a{border-left-color:var(--amber)}
+.tip.pk{border-left-color:var(--pink)}
+.tip.r{border-left-color:var(--red)}
+.tip.t{border-left-color:var(--teal)}
+/* TIMER BTN */
+.tbtn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;border:none;border-radius:20px;padding:8px 16px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;margin-top:10px;box-shadow:0 3px 12px rgba(124,58,237,.35)}
+.tbtn:active{transform:scale(.95)}
+/* TIMER OVERLAY */
+.tov{position:fixed;inset:0;background:rgba(15,10,40,.96);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;animation:fadeUp .2s ease;padding:20px}
+.tov.hidden{display:none}
+.tov-title{font-size:13px;font-weight:800;opacity:.6;text-transform:uppercase;letter-spacing:1px;margin-bottom:20px}
+.tov-circle{position:relative;width:200px;height:200px;margin-bottom:16px}
+.tov-circle svg{transform:rotate(-90deg)}
+.tov-circle-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tov-num{font-size:68px;font-weight:900;letter-spacing:-3px;line-height:1;font-variant-numeric:tabular-nums}
+.tov-unit{font-size:13px;font-weight:700;opacity:.6;margin-top:2px}
+.tov-phase{font-size:14px;font-weight:800;opacity:.9;margin-bottom:20px;min-height:20px;letter-spacing:.3px}
+.tov-btns-main{display:flex;gap:12px;margin-bottom:16px}
+.tov-btn-big{width:90px;height:90px;border-radius:50%;border:none;font-family:'Nunito',sans-serif;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .15s;color:#fff}
+.tov-btn-big:active{transform:scale(.9)}
+.tov-btn-30{background:linear-gradient(135deg,#7C3AED,#5B21B6);box-shadow:0 4px 20px rgba(124,58,237,.5)}
+.tov-btn-45{background:linear-gradient(135deg,#0D9488,#065F46);box-shadow:0 4px 20px rgba(13,148,136,.5)}
+.tov-btn-big .tov-btn-sec{font-size:24px;line-height:1}
+.tov-btn-big .tov-btn-lbl{font-size:10px;opacity:.8;margin-top:2px}
+.tov-actions{display:flex;gap:10px}
+.tov-action{padding:10px 22px;border-radius:12px;border:none;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s}
+.tov-action:active{transform:scale(.95)}
+.tov-pause{background:rgba(255,255,255,.15);color:#fff}
+.tov-skip{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}
+/* PROGRESS */
+.chk-list{display:flex;flex-direction:column;gap:6px}
+.chk-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--bg);cursor:pointer;transition:all .15s}
+.chk-item.done{background:var(--green-l);border-color:var(--green)}
+.chk-circle{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:#fff;transition:all .15s}
+.chk-item.done .chk-circle{background:var(--green);border-color:var(--green)}
+.chk-name{font-size:13px;font-weight:700;color:var(--text)}
+.today-badge{display:inline-block;background:linear-gradient(135deg,#7C3AED,#DB2777);color:#fff;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:800;margin-bottom:10px}
+.btn-s{padding:11px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--bg);font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;color:var(--muted);width:100%;margin-top:10px}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-title">💪 Meu Treino</div>
+  <div class="hdr-day" id="hdrDay"></div>
+</header>
+
+<div class="scroll" id="scroll">
+  <section class="sec active" id="sec-hoje">
+    <div class="ptitle">Treino de Hoje</div>
+    <div class="psub" id="todaySub"></div>
+    <div id="todayContent"></div>
+  </section>
+
+  <section class="sec" id="sec-semana">
+    <div class="ptitle">Todos os Treinos</div>
+    <div class="psub">Grade semanal + exercícios completos</div>
+    <div class="card" style="background:linear-gradient(135deg,#1F1B4E,#5B21B6);color:#fff;border:none;padding:16px">
+      <div style="font-size:11px;font-weight:800;opacity:.7;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">📅 Periodização semanal</div>
+      <div class="wplan" id="wplanGrid"></div>
+      <div style="font-size:11px;font-weight:700;opacity:.7;margin-top:8px;line-height:1.6">⚡ Intervalo: 30–45 seg máximo entre séries<br>🔥 Aquecimento: 1 série leve 15–20 reps no 1º exercício</div>
+    </div>
+    <div id="allTreinos"></div>
+  </section>
+
+  <section class="sec" id="sec-progresso">
+    <div class="ptitle">Progresso</div>
+    <div class="psub">Marque os exercícios que fez hoje ✅</div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:14px;font-weight:800" id="prgDate"></div>
+        <div id="prgPct" style="font-size:14px;font-weight:900;color:var(--purple)"></div>
+      </div>
+      <div style="background:var(--border);border-radius:5px;height:8px;overflow:hidden;margin-bottom:14px">
+        <div id="prgBar" style="height:100%;border-radius:5px;background:linear-gradient(90deg,#7C3AED,#EC4899);width:0%;transition:width .3s"></div>
+      </div>
+      <div class="chk-list" id="prgList"></div>
+    </div>
+    <button class="btn-s" onclick="clearProgress()">🔄 Limpar checklist do dia</button>
+  </section>
+</div>
+
+<nav class="bnav">
+  <button class="nb active" onclick="goTo('hoje',this)"><span class="nb-icon">🏠</span>Hoje</button>
+  <button class="nb" onclick="goTo('semana',this)"><span class="nb-icon">📋</span>Semana</button>
+  <button class="nb" onclick="goTo('progresso',this)"><span class="nb-icon">✅</span>Progresso</button>
+</nav>
+
+<div class="tov hidden" id="tov">
+  <div class="tov-title">⏱️ Intervalo de descanso</div>
+
+  <!-- Círculo animado -->
+  <div class="tov-circle">
+    <svg width="200" height="200" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/>
+      <circle cx="100" cy="100" r="88" fill="none" stroke="url(#tgrad)" stroke-width="10"
+        stroke-dasharray="552.9" id="tovArc" stroke-dashoffset="0" stroke-linecap="round"/>
+      <defs>
+        <linearGradient id="tgrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" id="tgStop1" style="stop-color:#A78BFA"/>
+          <stop offset="100%" id="tgStop2" style="stop-color:#EC4899"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="tov-circle-inner">
+      <div class="tov-num" id="tovNum">30</div>
+      <div class="tov-unit">segundos</div>
+    </div>
+  </div>
+
+  <div class="tov-phase" id="tovPhase">Escolha o tempo</div>
+
+  <!-- Botões principais 30s e 45s -->
+  <div class="tov-btns-main">
+    <button class="tov-btn-big tov-btn-30" onclick="startTimer(30)">
+      <div class="tov-btn-sec">30s</div>
+      <div class="tov-btn-lbl">INICIAR</div>
+    </button>
+    <button class="tov-btn-big tov-btn-45" onclick="startTimer(45)">
+      <div class="tov-btn-sec">45s</div>
+      <div class="tov-btn-lbl">INICIAR</div>
+    </button>
+  </div>
+
+  <!-- Ações secundárias -->
+  <div class="tov-actions">
+    <button class="tov-action tov-pause" id="tovPauseBtn" onclick="togglePause()" style="display:none">⏸ Pausar</button>
+    <button class="tov-action tov-skip" onclick="skipTimer()">Pular ›</button>
+  </div>
+</div>
+
+<script>
+const DAYS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const TODAY=new Date();
+const DOW=TODAY.getDay();
+const TK=TODAY.toISOString().split('T')[0];
+document.getElementById('hdrDay').textContent=DAYS[DOW]+', '+TODAY.toLocaleDateString('pt-BR',{day:'numeric',month:'short'});
+
+const T={
+  1:{label:'TREINO 1 · Segunda',title:'🦵 Pernas — Quadríceps + Adutor',color:'linear-gradient(135deg,#7C3AED,#5B21B6)',ex:[
+    {n:'Leg 45°',s:'5 séries · Técnica especial',ico:'🏋️',bg:'var(--purple-l)',
+     series:[{b:'Séries 1–5',c:'p',t:'10 reps → isometria 5s embaixo → + 5 reps'}],
+     exec:'Pés na largura dos ombros na plataforma. Desça controlado até 90°, segure 5s na posição mais baixa (isometria), suba e faça mais 5 reps. A isometria recruta mais fibras e aumenta o tempo sob tensão.',
+     ben:'Principal exercício para quadríceps, glúteos e isquiotibiais. A isometria no ponto mais baixo maximiza o recrutamento muscular e a hipertrofia.'},
+    {n:'Leg Horizontal (Leg Press)',s:'5 séries · Drop set',ico:'🏋️',bg:'var(--teal-l)',
+     series:[{b:'Séries 1–5',c:'t',t:'10 reps → reduz carga imediatamente → + 10 reps (drop set)'}],
+     exec:'Deite no leg press, pés na largura dos ombros. Empurre sem travar. Desça até 90°. Ao completar 10 reps, sem descanso, retire uma carga e faça mais 10 reps.',
+     ben:'O drop set provoca grande estresse metabólico no quadríceps. Esgotamento muscular completo.'},
+    {n:'Extensor',s:'6 séries · 5 métodos diferentes',ico:'🦵',bg:'var(--amber-l)',
+     series:[
+       {b:'Série 1',c:'a',t:'10s isometria → descansa 3s → 12 reps'},
+       {b:'Séries 2–3',c:'a',t:'6 reps (carga alta) → 8 reps (carga média) → 10 reps (carga leve) — SEM intervalo'},
+       {b:'Série 4',c:'a',t:'12 reps — na 3ª, 6ª, 9ª e 12ª: segura 4s na isometria no topo'},
+       {b:'Série 5',c:'a',t:'15 reps normais'},
+       {b:'Série 6',c:'a',t:'8 reps normais'},
+     ],
+     exec:'Costas apoiadas. Estenda as pernas contraindo o quadríceps no topo. Nas isometrias, contração máxima. No método triplo, mude a carga rapidamente sem sentar.',
+     ben:'Isometria, drop set triplo, pausa parcial e volume alto atacam o quadríceps de todos os ângulos de fadiga.'},
+    {n:'Adutor',s:'4 x 12 reps',ico:'🦵',bg:'var(--pink-l)',
+     series:[{b:'Séries 1–4',c:'pk',t:'12 reps — foco na contração interna da coxa'}],
+     exec:'Na máquina, pernas abertas. Feche contraindo a parte interna. Mantenha 1–2s de contração. Controle excêntrico na volta.',
+     ben:'Fortalece e define a parte interna da coxa. Melhora estabilidade do joelho e equilíbrio muscular.'},
+    {n:'Sobe e Desce no Caixote',s:'3 x 1 minuto',ico:'📦',bg:'#fff',sp:'pk',
+     series:[{b:'Séries 1–3',c:'pk',t:'1 minuto contínuo de sobe e desce'}],
+     exec:'Use um step estável. Suba um pé, depois o outro, desça um pé, depois o outro. Ritmo constante e acelerado. Alterne o pé que lidera a cada série.',
+     ben:'Cardio + glúteo + quadríceps. Eleva a FC no final do treino, potencializando a queima de calorias.'},
+  ]},
+  2:{label:'TREINO 2 · Terça',title:'🏋️ Costas + Bíceps',color:'linear-gradient(135deg,#0D9488,#0F766E)',ex:[
+    {n:'Puxada Aberta Frente',s:'4 x 12 · Pico de contração 2s',ico:'🔽',bg:'var(--teal-l)',
+     series:[{b:'Séries 1–4',c:'t',t:'12 reps · cadência controlada · 2s de contração no ponto final'}],
+     exec:'Pegada pronada bem aberta. Puxe a barra ao esterno, cotovelos para baixo. Escápulas juntas no pico por 2s. Retorne lento.',
+     ben:'Desenvolve o grande dorsal em largura, criando o formato de "V". A pegada aberta foca no feixe lateral.'},
+    {n:'Puxada Neutra',s:'4 x 12 · Pico 2s',ico:'🔽',bg:'var(--teal-l)',
+     series:[{b:'Séries 1–4',c:'t',t:'12 reps · pegada neutra (palmas se olhando) · 2s de contração'}],
+     exec:'Use o triângulo ou pegada paralela. Puxe ao peito, cotovelos para os lados. Maior amplitude. Peito para cima, coluna neutra.',
+     ben:'Atinge o dorsal em maior amplitude. Complementa a puxada aberta para costas completas.'},
+    {n:'Remada Neutra no Cross',s:'4 x 12 · Pico 2s',ico:'↔️',bg:'var(--teal-l)',
+     series:[{b:'Séries 1–4',c:'t',t:'12 reps · puxar até o abdômen · 2s com escápulas juntas'}],
+     exec:'Frente ao cross/cabo baixo, triângulo neutro. Puxe ao abdômen, cotovelos próximos ao corpo. Junte escápulas e segure 2s. Retorne lento.',
+     ben:'Foco no espessamento das costas — romboides, trapézio médio e dorsal. Tensão constante.'},
+    {n:'Remada Aberta no Cross',s:'4 x 12 · Pico 2s',ico:'↔️',bg:'var(--teal-l)',
+     series:[{b:'Séries 1–4',c:'t',t:'12 reps · cotovelos abertos · 2s de contração'}],
+     exec:'Pegada prona. Puxe com cotovelos abrindo para os lados em direção às costelas. Foco no trapézio médio e romboides. Não balance o tronco.',
+     ben:'Ataca a parte superior e média das costas. Fundamental para postura e definição.'},
+    {n:'Rosca Direta Barra W',s:'4 x 10',ico:'💪',bg:'var(--purple-l)',
+     series:[{b:'Séries 1–4',c:'p',t:'10 repetições com máxima amplitude'}],
+     exec:'Pegada supinada, cotovelos fixos ao lado. Suba contraindo, leve supinação no topo. Desça lento 2–3s — não jogue o peso.',
+     ben:'Barra W reduz tensão no pulso. Excelente para massa e pico de bíceps.'},
+    {n:'Rosca Simultânea Halter',s:'4 x 15',ico:'💪',bg:'var(--purple-l)',
+     series:[{b:'Séries 1–4',c:'p',t:'15 reps — ambos os braços com supinação'}],
+     exec:'Palmas voltadas para dentro. Suba girando o punho (supinação) — palma para cima no topo. Não balance. Controle a descida.',
+     ben:'Volume alto para definição. A supinação ativa o bíceps em sua função completa.'},
+  ]},
+  3:{label:'TREINO 3 · Quinta',title:'🍑 Glúteo + Posterior',color:'linear-gradient(135deg,#059669,#065F46)',ex:[
+    {n:'Abdutor (Pré-Exaustão)',s:'4 x 20 reps',ico:'🦵',bg:'var(--green-l)',
+     series:[{b:'Séries 1–4',c:'g',t:'20 reps — pré-exaure o glúteo antes dos exercícios principais'}],
+     exec:'Na máquina, pernas fechadas. Abra contra a resistência, contraindo o glúteo médio no pico. Retorne controlado sem bater.',
+     ben:'Ativa o glúteo médio antes dos principais, aumentando recrutamento em todo treino. Modela a lateral.'},
+    {n:'Stiff Barra',s:'4 x 12 · Pés largura dos ombros',ico:'🏋️',bg:'var(--green-l)',
+     series:[{b:'Séries 1–4',c:'g',t:'12 reps com foco no alongamento do posterior'}],
+     exec:'Pés na largura dos ombros, barra na frente. Desça deslizando pelas coxas, pernas levemente flexionadas. Sinta o alongamento. Suba contraindo glúteo e isquiotibial. Coluna neutra.',
+     ben:'Isquiotibiais, glúteo e lombar. Pés abertos recruta mais glúteo que pés juntos.'},
+    {n:'Bi-Set: Elevação Quadril + Búlgaro',s:'4 x 12+12 mesma perna sem intervalo',ico:'🔀',bg:'var(--green-l)',sp:'green',
+     series:[{b:'Bi-Set',c:'g',t:'12 elevações de quadril → direto para 12 búlgaros (MESMA perna) → troca → aí vem o intervalo'}],
+     exec:'ELEVAÇÃO: Ombros no banco, uma perna no chão flexionada. Eleve o quadril contraindo o glúteo 1–2s. Core ativado, não arqueie a lombar.\n\nBÚLGARO: Pé traseiro no banco. Desça até 90° no joelho da frente. Suba empurrando o calcanhar contra o chão.',
+     ben:'O glúteo chega no búlgaro já pré-exaurido pela elevação. Combinação devastadora para hipertrofia.'},
+    {n:'Glúteo Caneleira (4 apoios)',s:'4 x 12 reps',ico:'🦵',bg:'var(--green-l)',
+     series:[{b:'Séries 1–4',c:'g',t:'12 repetições por perna'}],
+     exec:'De 4 apoios com caneleira. Eleve a perna para trás, joelho a 90°. Contraia o glúteo 1s no topo. Não gire o quadril — core ativado.',
+     ben:'Isolamento do glúteo máximo. Modelagem e definição da parte superior.'},
+    {n:'Glúteo no Cross (Perna Estendida)',s:'4 x 12 reps',ico:'🔗',bg:'var(--green-l)',
+     series:[{b:'Séries 1–4',c:'g',t:'12 reps por perna — perna estendida'}],
+     exec:'De frente para o cross, tornozelo na alça. Incline levemente o tronco com mãos no suporte. Empurre a perna para trás e para cima, mantendo estendida. Contraia no pico.',
+     ben:'Perna estendida foca no glúteo máximo e isquiotibial. Tensão constante do cabo.'},
+    {n:'Abdução no Cross',s:'4 x 12 por perna',ico:'↗️',bg:'var(--green-l)',
+     series:[{b:'Séries 1–4',c:'g',t:'12 reps por cada perna'}],
+     exec:'De lado para o cross, cabo no tornozelo distante. Abra a perna para o lado contraindo o glúteo médio. Perna de apoio levemente flexionada. Não incline o tronco.',
+     ben:'Glúteo médio e mínimo — responsáveis pela lateral e arredondamento. Finaliza esgotando toda a musculatura.'},
+  ]},
+  4:{label:'TREINO 4 · Sexta',title:'🏋️ Ombro + Tríceps + Cardio',color:'linear-gradient(135deg,#D97706,#B45309)',ex:[
+    {n:'Desenvolvimento Halter',s:'4 x 12 reps',ico:'🔼',bg:'var(--amber-l)',
+     series:[{b:'Séries 1–4',c:'a',t:'12 reps com amplitude completa'}],
+     exec:'Halteres na altura dos ombros, cotovelos a 90°. Empurre para cima sem travar. Desça controlado. Core firme — não arqueie a lombar.',
+     ben:'Principal exercício para ombro. Ativa os três feixes do deltóide + tríceps.'},
+    {n:'Elevação Lateral',s:'4 x 15 reps',ico:'↔️',bg:'var(--amber-l)',
+     series:[{b:'Séries 1–4',c:'a',t:'15 reps — cotovelo levemente acima do pulso'}],
+     exec:'Eleve os braços lateralmente até a altura dos ombros, cotovelo levemente acima do pulso (como despejar água num copo). Desça controlado. Carga leve, foco na contração.',
+     ben:'Isolamento do deltóide médio — responsável pela largura dos ombros.'},
+    {n:'Tríceps Barra V',s:'4 x 12 reps',ico:'💪',bg:'var(--purple-l)',
+     series:[{b:'Séries 1–4',c:'p',t:'12 reps — cotovelos fixos ao lado do corpo'}],
+     exec:'Cross alto, barra V com pegada prona. Cotovelos fixos (não abram). Empurre para baixo até extensão completa. Contraia 1s. Retorne lento.',
+     ben:'Barra V confortável para os pulsos. Foca na cabeça lateral do tríceps.'},
+    {n:'Tríceps Corda',s:'4 x 15 reps',ico:'🪢',bg:'var(--purple-l)',
+     series:[{b:'Séries 1–4',c:'p',t:'15 reps — abra as pontas da corda no final'}],
+     exec:'Ao empurrar para baixo, separe as pontas (abre para os lados) rotacionando levemente os pulhos. Isso maximiza a contração. Cotovelos fixos, tronco levemente inclinado.',
+     ben:'A abertura ativa as 3 cabeças do tríceps. Volume alto para exaustão total.'},
+    {n:'Bi-Set Elíptico + Caixote',s:'5 x (2min elíptico + 1min caixote)',ico:'🔀',bg:'#fff',sp:'pk',
+     series:[{b:'5 rounds',c:'pk',t:'2 min acelerado no elíptico → sem parar → 1 min sobe e desce no caixote'}],
+     exec:'No elíptico, ritmo acelerado nos 2 minutos — não passeie! Vai direto para o caixote e faz 1 min de sobe e desce contínuo. Repete 5x. Total: ~15 min de HIIT.',
+     ben:'HIIT — queima muito mais gordura que cardio contínuo. Eleva o metabolismo por horas após o treino.'},
+    {n:'Lombar (Bola ou Solo)',s:'4 x 12 reps',ico:'🔙',bg:'var(--amber-l)',
+     series:[{b:'Séries 1–4',c:'a',t:'12 reps com contração no topo'}],
+     exec:'NA BOLA: Barriga para baixo na bola, pés no chão. Eleve o tronco contraindo a lombar.\nNO SOLO: Barriga para baixo, eleve tronco e/ou pernas simultaneamente.',
+     ben:'Fortalece extensores da coluna. Fundamental para postura e prevenção de lesões.'},
+  ]},
+  5:{label:'TREINO 5 · Quarta e Sábado',title:'🔥 Abdômen + Cardio (40min+)',color:'linear-gradient(135deg,#DB2777,#9D174D)',ex:[
+    {n:'Abs Infra (Solo)',s:'3 x 15 reps',ico:'⬇️',bg:'var(--pink-l)',
+     series:[{b:'Séries 1–3',c:'pk',t:'15 reps — reto abdominal inferior'}],
+     exec:'Deitada, mãos embaixo do quadril. Eleve as pernas estendidas até 90° e desça controlado sem encostar. Ou faça pedalada invertida — eleve o quadril contraindo o abdômen inferior.',
+     ben:'Foca no reto abdominal inferior — a parte mais difícil. Essencial para definição abdominal completa.'},
+    {n:'Supra c/ Peso + Pernas para Cima',s:'4 x 15+15 (drop set)',ico:'⬆️',bg:'var(--pink-l)',
+     series:[{b:'Séries 1–4',c:'pk',t:'15 reps com peso → retira o peso → + 15 reps (pernas para cima)'}],
+     exec:'Pernas elevadas a 90°, segure peso no peito. 15 crunch supra. Retira o peso e faz mais 15 reps. Pernas para cima isolam melhor o reto superior.',
+     ben:'Drop set maximiza o volume no reto abdominal superior. Alta eficiência para definição.'},
+    {n:'Abs Bicicleta',s:'3 x 45 segundos',ico:'🚴',bg:'var(--pink-l)',
+     series:[{b:'Séries 1–3',c:'pk',t:'45 segundos — qualidade acima de velocidade'}],
+     exec:'Mãos atrás da cabeça (sem puxar o pescoço). Leve o cotovelo direito ao joelho esquerdo enquanto estende a perna direita. Alterne devagar — sinta a contração oblíqua.',
+     ben:'Um dos melhores para oblíquos + reto abdominal combinados. Define a cintura.'},
+    {n:'Prancha no Bosu',s:'3 x 45 segundos',ico:'⏱️',bg:'var(--pink-l)',
+     series:[{b:'Séries 1–3',c:'pk',t:'45 segundos — lado plano do bosu para cima'}],
+     exec:'Antebraços no lado plano do Bosu (virado). Corpo em linha reta. Abdômen + glúteo ativados. Quadril não afunda nem sobe. Respire normalmente.',
+     ben:'Core profundo, estabilizadores da coluna, glúteo e ombros. Instabilidade multiplica o esforço.'},
+    {n:'Aeróbio (Cardio)',s:'40+ minutos OBRIGATÓRIO',ico:'🏃',bg:'#fff',sp:'red',
+     series:[{b:'40+ min',c:'r',t:'FC alvo: ~123 bpm (60–70% da FC máxima)'}],
+     exec:'Esteira (caminhada inclinada ou corrida leve), elíptico, bike, natação ou dança. Mantenha o coração acelerado mas consiga falar frases curtas.',
+     ben:'Os primeiros 20 min: glicogênio. A partir dos 20–30 min: queima de gordura predomina. Os 40+ min garantem tempo real na zona de queima — essencial combinado com ceto e jejum.'},
+  ]},
+};
+
+const SCH={1:1,2:2,3:5,4:3,5:4,6:5,0:null};
+const SCH_DAY=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const SCH_COLS={1:'rgba(167,139,250,.3)',2:'rgba(13,148,136,.3)',3:'rgba(219,39,119,.3)',4:'rgba(5,150,105,.3)',5:'rgba(217,119,6,.3)',6:'rgba(219,39,119,.3)',0:'rgba(255,255,255,.1)'};
+const SCH_BDR={1:'rgba(167,139,250,.6)',2:'rgba(13,148,136,.6)',3:'rgba(219,39,119,.6)',4:'rgba(5,150,105,.6)',5:'rgba(217,119,6,.6)',6:'rgba(219,39,119,.6)',0:'rgba(255,255,255,.2)'};
+const SCH_TAG={1:'Pernas',2:'Costas',3:'Abs',4:'Glúteo',5:'Ombro',0:'Descanso'};
+
+let progress=JSON.parse(localStorage.getItem('wp_'+TK)||'{}');
+
+function goTo(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('scroll').scrollTop=0;
+  if(id==='progresso')renderProgress();
+}
+
+function exCard(ex,tn,i){
+  const spStyle=ex.sp?`border:1.5px solid var(--${ex.sp});background:var(--${ex.sp}-l);`:'';
+  const sr=ex.series.map(s=>`<div class="srow"><span class="sb ${s.c}">${s.b}</span><span>${s.t}</span></div>`).join('');
+  const execFmt=ex.exec.replace(/\n/g,'<br>');
+  return `<div class="ex" style="${spStyle}">
+    <div class="exh" onclick="this.closest('.ex').classList.toggle('open')">
+      <div class="exico" style="background:${ex.bg}">${ex.ico}</div>
+      <div class="exinfo"><div class="exname">${ex.n}</div><div class="exsets">${ex.s}</div></div>
+      <span class="exchev">›</span>
+    </div>
+    <div class="exb">
+      <div class="slist">${sr}</div>
+      <div class="tip"><strong>Como executar:</strong> ${execFmt}</div>
+      <div class="tip g"><strong>Benefícios:</strong> ${ex.ben}</div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="tbtn" onclick="startTimer(30)" style="background:linear-gradient(135deg,#7C3AED,#5B21B6);flex:1">⏱️ 30s</button><button class="tbtn" onclick="startTimer(45)" style="background:linear-gradient(135deg,#0D9488,#065F46);flex:1">⏱️ 45s</button></div>
+    </div>
+  </div>`;
+}
+
+function renderToday(){
+  const tn=SCH[DOW];
+  document.getElementById('todaySub').textContent=tn?T[tn].title+' · '+DAYS[DOW]:DAYS[DOW]+' · Dia de descanso';
+  const c=document.getElementById('todayContent');
+  if(!tn){
+    c.innerHTML=`<div class="card" style="text-align:center;padding:32px 16px"><div style="font-size:48px;margin-bottom:12px">😴</div><div style="font-size:20px;font-weight:900;margin-bottom:6px">Dia de OFF!</div><div style="font-size:14px;font-weight:600;color:var(--muted)">Descanse, recupere os músculos e volte amanhã mais forte 💪</div></div>`;
+    return;
+  }
+  const tr=T[tn];
+  const done=Object.values(progress).filter(Boolean).length;
+  const total=tr.ex.length;
+  const pct=Math.round((done/total)*100);
+  let h=`<div class="today-badge">${tr.label}</div>
+  <div class="card" style="padding:12px 14px;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-size:13px;font-weight:800">Progresso de hoje</div>
+      <div style="font-size:13px;font-weight:800;color:var(--purple)">${done}/${total} exercícios${pct===100?' 🎉':''}</div>
+    </div>
+    <div style="background:var(--border);border-radius:5px;height:7px;overflow:hidden">
+      <div style="height:100%;border-radius:5px;background:linear-gradient(90deg,#7C3AED,#EC4899);width:${pct}%"></div>
+    </div>
+  </div>
+  <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px">Toque no exercício para expandir → ⏱️ para iniciar o intervalo</div>`;
+  tr.ex.forEach((ex,i)=>{h+=exCard(ex,tn,i);});
+  c.innerHTML=h;
+}
+
+function renderWeekPlan(){
+  const g=document.getElementById('wplanGrid');
+  const seq=[1,2,3,4,5,6,0];
+  const lbl=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
+  g.innerHTML='';
+  seq.forEach((d,i)=>{
+    const tn=SCH[d];
+    const isToday=d===DOW;
+    g.innerHTML+=`<div class="wpd${isToday?' today-hl':''}" style="background:${SCH_COLS[d]};border-color:${SCH_BDR[d]}" onclick="scrollToCard(${tn})">
+      <div class="wpd-lbl">${lbl[i]}</div>
+      <div class="wpd-num">${tn?'T'+tn:'OFF'}</div>
+      <div class="wpd-tag">${tn?SCH_TAG[tn]:'Descanso'}</div>
+    </div>`;
+  });
+  const all=document.getElementById('allTreinos');
+  all.innerHTML='';
+  [1,2,3,4,5].forEach(n=>{
+    const tr=T[n];
+    let exHTML='';
+    tr.ex.forEach((ex,i)=>{exHTML+=exCard(ex,n,i);});
+    all.innerHTML+=`<div class="tc" id="tc${n}">
+      <div class="th" onclick="this.closest('.tc').classList.toggle('open')" style="background:${tr.color}">
+        <div><div class="ttag">${tr.label}</div><div class="ttitle">${tr.title}</div></div>
+        <span class="tchev">›</span>
+      </div>
+      <div class="tbody">${exHTML}</div>
+    </div>`;
+  });
+}
+
+function scrollToCard(n){
+  if(!n)return;
+  goTo('semana',document.querySelectorAll('.nb')[1]);
+  setTimeout(()=>{
+    const el=document.getElementById('tc'+n);
+    if(el){el.classList.add('open');el.scrollIntoView({behavior:'smooth',block:'start'});}
+  },150);
+}
+
+function renderProgress(){
+  const tn=SCH[DOW];
+  document.getElementById('prgDate').textContent=DAYS[DOW]+', '+TODAY.toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
+  const list=document.getElementById('prgList');
+  if(!tn){list.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-weight:700">😴 Dia de descanso — aproveite!</div>';document.getElementById('prgPct').textContent='OFF';return;}
+  const tr=T[tn];list.innerHTML='';
+  let done=0;
+  tr.ex.forEach((ex,i)=>{
+    const k='e'+i,isDone=!!progress[k];
+    if(isDone)done++;
+    const d=document.createElement('div');d.className='chk-item'+(isDone?' done':'');
+    d.innerHTML=`<div class="chk-circle">${isDone?'✓':''}</div><div class="chk-name">${ex.ico} ${ex.n}</div>`;
+    d.onclick=()=>{progress[k]=!progress[k];localStorage.setItem('wp_'+TK,JSON.stringify(progress));renderProgress();renderToday();};
+    list.appendChild(d);
+  });
+  const pct=Math.round((done/tr.ex.length)*100);
+  document.getElementById('prgBar').style.width=pct+'%';
+  document.getElementById('prgPct').textContent=pct+'%'+(pct===100?' 🎉':'');
+}
+
+function clearProgress(){progress={};localStorage.setItem('wp_'+TK,JSON.stringify(progress));renderProgress();renderToday();}
+
+// ── TIMER ──
+let tiv=null,tsec=30,ttot=30,tpaused=false;
+const CIRC=552.9;
+
+function startTimer(s){
+  clearInterval(tiv);tpaused=false;
+  tsec=s;ttot=s;
+  document.getElementById('tov').classList.remove('hidden');
+  document.getElementById('tovPauseBtn').style.display='block';
+  document.getElementById('tovPauseBtn').textContent='⏸ Pausar';
+  updateTovDisplay();
+  tiv=setInterval(tickTimer,1000);
+}
+
+function tickTimer(){
+  if(tpaused)return;
+  tsec--;
+  updateTovDisplay();
+  if(tsec<=0){
+    clearInterval(tiv);
+    document.getElementById('tovPhase').textContent='✅ Pode ir!';
+    document.getElementById('tgStop1').style.stopColor='#10B981';
+    document.getElementById('tgStop2').style.stopColor='#059669';
+    document.getElementById('tovPauseBtn').style.display='none';
+    if(navigator.vibrate)navigator.vibrate([150,80,150,80,300]);
+    playBeep();
+  }
+}
+
+function updateTovDisplay(){
+  const pct=tsec/ttot;
+  const offset=CIRC*(1-pct);
+  document.getElementById('tovArc').style.strokeDashoffset=offset;
+  document.getElementById('tovNum').textContent=tsec;
+  // color and phase
+  let phase,c1,c2;
+  if(tsec>ttot*.6){phase='💤 Descansando...';c1='#A78BFA';c2='#7C3AED';}
+  else if(tsec>ttot*.3){phase='⚡ Quase no ponto...';c1='#FCD34D';c2='#D97706';}
+  else if(tsec>5){phase='🔥 Prepara!';c1='#F87171';c2='#DC2626';}
+  else{phase='🚀 VAI!';c1='#34D399';c2='#059669';}
+  document.getElementById('tovPhase').textContent=phase;
+  document.getElementById('tgStop1').style.stopColor=c1;
+  document.getElementById('tgStop2').style.stopColor=c2;
+}
+
+function togglePause(){
+  tpaused=!tpaused;
+  document.getElementById('tovPauseBtn').textContent=tpaused?'▶ Continuar':'⏸ Pausar';
+  document.getElementById('tovPhase').textContent=tpaused?'⏸ Pausado':'';
+}
+
+function skipTimer(){
+  clearInterval(tiv);tpaused=false;
+  document.getElementById('tov').classList.add('hidden');
+  document.getElementById('tovPauseBtn').style.display='none';
+  document.getElementById('tgStop1').style.stopColor='#A78BFA';
+  document.getElementById('tgStop2').style.stopColor='#EC4899';
+}
+
+function playBeep(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [0,0.15,0.3].forEach(t=>{
+      const o=ctx.createOscillator();const g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=880;g.gain.setValueAtTime(.4,ctx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+.12);
+      o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.13);
+    });
+  }catch(e){}
+}
+
+// INIT
+renderToday();
+renderWeekPlan();
+</script>
+</body>
+</html>
